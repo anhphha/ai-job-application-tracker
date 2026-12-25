@@ -1,13 +1,16 @@
 import os
+from functools import lru_cache
 
 from dotenv import load_dotenv
 from openai import OpenAI
 
 from models import JobExtraction
 
-load_dotenv()  # Load environment variables from .env file
-
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+@lru_cache(maxsize=1)
+def _get_client() -> OpenAI:
+    """Load credentials and create the client only when an AI request is needed."""
+    load_dotenv()
+    return OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 
 EXTRACTION_PROMPT_VERSION = "1.0"
@@ -44,7 +47,7 @@ def extract_job(job_description: str) -> JobExtraction:
     {job_description}
     """
 
-    response = client.responses.parse(
+    response = _get_client().responses.parse(
         model = MODEL_NAME,
         input=[
             {
