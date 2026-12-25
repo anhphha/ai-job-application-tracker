@@ -1,0 +1,2 @@
+# Development-only Python static checks.
+ruff==0.17.4

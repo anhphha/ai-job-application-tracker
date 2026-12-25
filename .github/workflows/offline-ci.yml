@@ -28,10 +28,13 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - name: Install existing project dependencies
-        run: python -m pip install -r requirements.txt
+      - name: Install project and development dependencies
+        run: python -m pip install -r requirements.txt -r requirements-dev.txt
       - name: Check Python syntax
         run: python -m compileall -q .
+      - name: Check Python correctness with Ruff
+        # Focus on likely errors, not legacy formatting or import style.
+        run: python -m ruff check --select F63,F7,F82 --target-version py311 .
       - name: Run offline tests with Python socket connections blocked
         env:
           OPENAI_API_KEY: ""
