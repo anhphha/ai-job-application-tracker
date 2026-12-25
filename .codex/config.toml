@@ -1,0 +1,15 @@
+# Pilot-only defaults for a trusted project.
+# Verify effective settings in a new session before relying on them.
+# Do not replace ~/.codex/config.toml with this file.
+# Managed workspace or application policy takes precedence.
+
+model_reasoning_effort = "medium"  # Use only if the selected model supports it.
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 2  # Excludes the primary agent.
+
+[sandbox_workspace_write]
+network_access = false
