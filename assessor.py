@@ -1,6 +1,7 @@
 import sys
 from pathlib import Path
 import os
+from functools import lru_cache
 import json
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -9,9 +10,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from models import JobExtraction, JobAssessment
 from criteria_v2_1 import CAREER_CRITERIA
 
-load_dotenv()
-
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+@lru_cache(maxsize=1)
+def _get_client() -> OpenAI:
+    """Load credentials and create the client only when an AI request is needed."""
+    load_dotenv()
+    return OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 ASSESSMENT_PROMPT_VERSION = "1.2-candidate"
 MODEL_NAME = "gpt-5.6"
@@ -30,7 +33,7 @@ def assess_job(job_description: str, job_extraction: JobExtraction) -> JobAssess
         .replace("{{EXTRACTION}}", job_extraction.model_dump_json(indent=2))
         .replace("{{JOB_DESCRIPTION}}", job_description))
 
-    response = client.responses.parse(
+    response = _get_client().responses.parse(
         model=MODEL_NAME,
         input=[{"role": "user", "content": prompt}],
         text_format=JobAssessment,
